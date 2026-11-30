@@ -463,14 +463,7 @@ export function PricingAndTrustSections({
             </div>
 
             <div className="space-y-2">
-              <p className="font-semibold text-gold">Legal &amp; Privacy</p>
-              <p className="[overflow-wrap:anywhere]">
-                Seller: {CAMPAIGN_CONFIG.legal.merchantName}
-                <br />
-                Registration / Tax ID: {CAMPAIGN_CONFIG.legal.documentId}
-                <br />
-                Support: {CAMPAIGN_CONFIG.legal.supportEmail}
-              </p>
+              <p className="font-semibold text-gold">Privacy</p>
               <button
                 type="button"
                 onClick={onResetConsent}

@@ -251,7 +251,7 @@ export function isCheckoutConfigured(url: string): boolean {
 }
 
 export function hasUnsetCommercialConfig(): boolean {
-  const { plans, legal, analytics } = CAMPAIGN_CONFIG;
+  const { plans, analytics } = CAMPAIGN_CONFIG;
   return (
     !isPlanPriceConfigured(plans.basic.priceUsd) ||
     !isPlanPriceConfigured(plans.pro.priceUsd) ||
@@ -259,10 +259,7 @@ export function hasUnsetCommercialConfig(): boolean {
     !isCheckoutConfigured(plans.basic.checkoutUrl) ||
     !isCheckoutConfigured(plans.pro.checkoutUrl) ||
     !isCheckoutConfigured(plans.basicUpgrade.checkoutUrl) ||
-    isPlaceholderValue(analytics.metaPixelId) ||
-    isPlaceholderValue(legal.merchantName) ||
-    isPlaceholderValue(legal.documentId) ||
-    isPlaceholderValue(legal.supportEmail)
+    isPlaceholderValue(analytics.metaPixelId)
   );
 }
 

@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Minus, ShieldCheck, Calendar, Cookie } from "lucide-react";
+import { ArrowRight, Check, Minus, ShieldCheck, Calendar, Cookie, Star, Crown } from "lucide-react";
 
 import {
   Accordion,
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import {
   CAMPAIGN_CONFIG,
   getDaysUntilChristmas,
+  formatUsd,
   getPlanPriceLabel,
   hasUnsetCommercialConfig,
   isPlanPriceConfigured,
@@ -35,6 +36,11 @@ export function PricingAndTrustSections({
 }: PricingAndTrustProps) {
   const { basic, pro } = CAMPAIGN_CONFIG.plans;
   const verifiedTestimonials = CAMPAIGN_CONFIG.testimonials;
+  const hasSampleReviews = verifiedTestimonials.some((t) => t.isSample);
+  const proExtraUsd =
+    isPlanPriceConfigured(basic.priceUsd) && isPlanPriceConfigured(pro.priceUsd)
+      ? Math.round((pro.priceUsd - basic.priceUsd) * 100) / 100
+      : null;
   const daysUntilChristmas = getDaysUntilChristmas();
   const showPrelaunchNotice = hasUnsetCommercialConfig();
 
@@ -44,27 +50,69 @@ export function PricingAndTrustSections({
   return (
     <>
       {verifiedTestimonials.length > 0 && (
-        <section id="reviews" className="bg-cream py-16 sm:py-24">
+        <section id="reviews" className="relative overflow-hidden bg-cream-warm py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div data-reveal className="max-w-2xl">
-              <h2 className="font-display text-3xl leading-tight font-semibold text-pine sm:text-4xl">
-                Verified reviews from real makers
+            <div data-reveal className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-medium tracking-[0.18em] text-crimson uppercase">
+                Kind words from the craft table
+              </p>
+              <h2 className="mt-3 font-display text-4xl leading-tight font-medium text-pine sm:text-5xl">
+                What makers are saying
               </h2>
+              <p className="mt-3 text-base text-pine/75">
+                Real kitchens, real cardstock, real holiday chaos — and a lot of happy treat cones.
+              </p>
+              {hasSampleReviews && (
+                <p
+                  role="note"
+                  className="mx-auto mt-5 inline-block rounded-full border border-crimson/30 bg-crimson/5 px-4 py-1.5 text-xs text-crimson"
+                >
+                  Sample reviews for layout preview — replace with real customer feedback before
+                  publishing.
+                </p>
+              )}
             </div>
-            <div data-stagger-group className="mt-10 grid gap-6 md:grid-cols-3">
+            <div data-stagger-group className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {verifiedTestimonials.map((item) => (
                 <figure
                   key={item.id}
                   data-stagger-item
-                  className="flex flex-col justify-between rounded-2xl border border-pine/15 bg-card p-6"
+                  className="relative flex flex-col justify-between rounded-3xl border border-pine/10 bg-card p-6 editorial-shadow sm:p-7"
                 >
-                  <blockquote className="text-sm leading-relaxed text-pine/85">
-                    “{item.quote}”
-                  </blockquote>
-                  <figcaption className="mt-5 border-t border-pine/10 pt-3 text-xs text-pine/70">
-                    <span className="font-semibold text-pine">{item.author}</span>
-                    {" • "}
-                    {item.location} ({item.verifiedDate})
+                  {item.isSample && (
+                    <span className="absolute -top-3 right-5 rounded-full bg-pine px-3 py-1 text-[10px] tracking-wider text-gold uppercase">
+                      Sample
+                    </span>
+                  )}
+                  <div>
+                    <div
+                      className="flex gap-0.5 text-gold-deep"
+                      role="img"
+                      aria-label={`${item.rating} out of 5 stars`}
+                    >
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star
+                          key={n}
+                          aria-hidden="true"
+                          className={`size-4 ${n <= item.rating ? "fill-gold text-gold-deep" : "text-pine/20"}`}
+                        />
+                      ))}
+                    </div>
+                    <blockquote className="mt-4 text-[15px] leading-relaxed text-pine/90">
+                      “{item.quote}”
+                    </blockquote>
+                  </div>
+                  <figcaption className="mt-6 flex items-center gap-3 border-t border-pine/10 pt-4">
+                    <span
+                      aria-hidden="true"
+                      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-pine text-sm text-gold"
+                    >
+                      {item.author.charAt(0)}
+                    </span>
+                    <span className="min-w-0 text-xs text-pine/70">
+                      <span className="block text-sm font-medium text-pine">{item.author}</span>
+                      {item.location} • {item.plan === "pro" ? "PRO Plan" : "Basic Plan"}
+                    </span>
                   </figcaption>
                 </figure>
               ))}
@@ -121,7 +169,10 @@ export function PricingAndTrustSections({
         </div>
       </section>
 
-      <section id="plans" className="relative overflow-hidden bg-pine py-20 text-cream gold-aura sm:py-28">
+      <section
+        id="plans"
+        className="relative overflow-hidden bg-pine py-20 text-cream gold-aura sm:py-28"
+      >
         <TwinklingLightsOverlay />
         <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8">
           <div data-reveal className="mx-auto max-w-2xl text-center">
@@ -136,11 +187,11 @@ export function PricingAndTrustSections({
 
           <div
             data-stagger-group
-            className="mt-12 grid items-stretch gap-6 md:grid-cols-2 lg:gap-8"
+            className="mt-14 grid items-center gap-6 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8"
           >
             <article
               data-stagger-item
-              className="flex flex-col justify-between rounded-3xl border border-gold/25 bg-pine-surface/95 p-7 sm:p-8"
+              className="flex flex-col justify-between rounded-3xl border border-gold/20 bg-pine-surface/80 p-6 opacity-90 sm:p-7"
             >
               <div>
                 <p className="text-xs font-semibold tracking-[0.16em] text-gold uppercase">
@@ -153,7 +204,7 @@ export function PricingAndTrustSections({
                   <span
                     className={
                       isPlanPriceConfigured(basic.priceUsd)
-                        ? "font-display text-5xl font-semibold text-cream"
+                        ? "font-display text-4xl font-medium text-cream"
                         : "font-display text-2xl font-semibold text-gold"
                     }
                   >
@@ -194,25 +245,22 @@ export function PricingAndTrustSections({
 
             <article
               data-stagger-item
-              className="relative flex flex-col justify-between rounded-3xl border-2 border-gold bg-cream p-7 text-pine gold-halo sm:p-8"
+              className="relative flex flex-col justify-between rounded-[2rem] border-4 border-gold bg-cream p-8 text-pine gold-halo md:scale-[1.04] sm:p-10"
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold tracking-[0.16em] text-crimson uppercase">
-                    Full Library + 6 Bonuses
-                  </p>
-                  <span className="rounded-full bg-pine px-3 py-1 text-[11px] font-semibold text-gold">
-                    Most Complete
-                  </span>
-                </div>
-                <h3 className="mt-2 font-display text-3xl font-semibold text-pine">
-                  {pro.name}
-                </h3>
+                <span className="absolute -top-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-crimson px-5 py-1.5 text-xs font-medium tracking-wider whitespace-nowrap text-cream uppercase shadow-lg">
+                  <Crown className="size-3.5" aria-hidden="true" />
+                  Best value • Most popular
+                </span>
+                <p className="text-xs font-medium tracking-[0.16em] text-crimson uppercase">
+                  Full Library + 6 Bonuses
+                </p>
+                <h3 className="mt-2 font-display text-3xl font-semibold text-pine">{pro.name}</h3>
                 <div className="mt-5 flex flex-wrap items-baseline gap-2">
                   <span
                     className={
                       isPlanPriceConfigured(pro.priceUsd)
-                        ? "font-display text-5xl font-semibold text-pine"
+                        ? "font-display text-7xl font-medium text-pine sm:text-8xl"
                         : "font-display text-2xl font-semibold text-crimson"
                     }
                   >
@@ -225,6 +273,12 @@ export function PricingAndTrustSections({
                   </span>
                 </div>
                 <p className="mt-2 text-xs font-medium text-crimson">{pro.accessLabel}</p>
+                {proExtraUsd !== null && (
+                  <p className="mt-3 inline-block rounded-full bg-gold/25 px-3 py-1 text-xs text-pine">
+                    Just {formatUsd(proExtraUsd)} more than Basic for the full library, tutorial
+                    &amp; all 6 bonuses
+                  </p>
+                )}
 
                 <ul className="mt-7 space-y-3 border-t border-pine/15 pt-6 text-sm text-pine/90">
                   {pro.features.map((feature) => (
@@ -242,7 +296,7 @@ export function PricingAndTrustSections({
                   variant="crimson"
                   size="xl"
                   onClick={onSelectPro}
-                  className="w-full"
+                  className="w-full py-7 text-lg crimson-glow"
                 >
                   {isPlanPriceConfigured(pro.priceUsd)
                     ? `Get the PRO Plan (${proPriceLabel})`
@@ -369,11 +423,7 @@ export function PricingAndTrustSections({
               >
                 <Cookie className="size-3.5" aria-hidden="true" />
                 Cookie &amp; Meta Pixel preferences (
-                {consent === "granted"
-                  ? "accepted"
-                  : consent === "denied"
-                    ? "declined"
-                    : "not set"}
+                {consent === "granted" ? "accepted" : consent === "denied" ? "declined" : "not set"}
                 )
               </button>
             </div>

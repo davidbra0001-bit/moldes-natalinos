@@ -30,8 +30,13 @@
  */
 
 @theme inline {
-  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", ui-rounded, "Nunito", system-ui, sans-serif;
+  --font-sans: "Fredoka", ui-rounded, "Nunito", system-ui, sans-serif;
+  /* Fredoka reads best light: every "bold" utility maps to a thin-to-regular weight. */
+  --font-weight-normal: 300;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 400;
+  --font-weight-bold: 500;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -96,7 +101,7 @@
   --gold-deep: oklch(0.575 0.105 78.5);
   --cream: oklch(0.971 0.018 76.2);
   --cream-warm: oklch(0.938 0.026 75.2);
-  --cream-muted: oklch(0.875 0.025 76.0);
+  --cream-muted: oklch(0.875 0.025 76);
 
   --background: var(--cream);
   --foreground: var(--pine);
@@ -109,13 +114,13 @@
   --secondary: var(--cream-warm);
   --secondary-foreground: var(--pine);
   --muted: var(--cream-warm);
-  --muted-foreground: oklch(0.395 0.032 158.0);
+  --muted-foreground: oklch(0.395 0.032 158);
   --accent: var(--gold);
   --accent-foreground: var(--pine);
   --destructive: oklch(0.52 0.19 24);
   --destructive-foreground: var(--cream);
-  --border: oklch(0.865 0.032 78.0);
-  --input: oklch(0.84 0.035 78.0);
+  --border: oklch(0.865 0.032 78);
+  --input: oklch(0.84 0.035 78);
   --ring: var(--gold-deep);
   --chart-1: var(--crimson);
   --chart-2: var(--pine);
@@ -134,7 +139,9 @@
   --shadow-editorial: 0 22px 54px -22px color-mix(in oklab, var(--pine) 32%, transparent);
   --shadow-gold: 0 18px 40px -16px color-mix(in oklab, var(--gold) 35%, transparent);
   --shadow-crimson: 0 16px 34px -12px color-mix(in oklab, var(--crimson) 48%, transparent);
-  --shadow-gold-halo: 0 0 0 1px color-mix(in oklab, var(--gold) 45%, transparent), 0 24px 60px -18px color-mix(in oklab, var(--gold) 36%, transparent);
+  --shadow-gold-halo:
+    0 0 0 1px color-mix(in oklab, var(--gold) 45%, transparent),
+    0 24px 60px -18px color-mix(in oklab, var(--gold) 36%, transparent);
 }
 
 .dark {
@@ -150,7 +157,7 @@
   --secondary: var(--pine-surface);
   --secondary-foreground: var(--cream);
   --muted: var(--pine-surface);
-  --muted-foreground: oklch(0.84 0.022 76.0);
+  --muted-foreground: oklch(0.84 0.022 76);
   --accent: var(--gold);
   --accent-foreground: var(--pine);
   --destructive: oklch(0.62 0.19 22);
@@ -193,6 +200,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-weight: 300;
+    letter-spacing: 0.005em;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
@@ -239,11 +248,7 @@
       color-mix(in oklab, var(--crimson) 18%, transparent),
       transparent 48%
     ),
-    linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--pine) 92%, transparent) 0%,
-      var(--pine) 100%
-    );
+    linear-gradient(180deg, color-mix(in oklab, var(--pine) 92%, transparent) 0%, var(--pine) 100%);
 }
 
 @utility gold-aura {

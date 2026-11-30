@@ -20,6 +20,13 @@ export interface VerifiedTestimonial {
   location: string;
   quote: string;
   verifiedDate: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  plan: "basic" | "pro";
+  /**
+   * true = illustrative sample copy written as a layout placeholder, NOT a real customer.
+   * The page labels these visibly. Replace with genuine reviews (isSample: false) before publishing.
+   */
+  isSample: boolean;
 }
 
 export interface BonusItem {
@@ -49,7 +56,7 @@ export const CAMPAIGN_CONFIG = {
     basic: {
       key: "basic",
       name: "Basic Plan",
-      priceUsd: null as number | null,
+      priceUsd: 12.9 as number | null,
       guaranteeDays: 7,
       checkoutUrl: "CONFIGURE_CHECKOUT_URL_BASIC",
       accessLabel: "Instant digital PDF delivery after payment",
@@ -64,7 +71,7 @@ export const CAMPAIGN_CONFIG = {
     pro: {
       key: "pro",
       name: "PRO Plan",
-      priceUsd: null as number | null,
+      priceUsd: 19.9 as number | null,
       guaranteeDays: 30,
       checkoutUrl: "CONFIGURE_CHECKOUT_URL_PRO",
       accessLabel: "Instant full library & all 6 bonuses",
@@ -79,7 +86,8 @@ export const CAMPAIGN_CONFIG = {
     basicUpgrade: {
       key: "basicUpgrade",
       name: "PRO Plan Upgrade Offer",
-      priceUsd: null as number | null,
+      /** Total after upgrading from Basic = the PRO price (customer pays only the difference). */
+      priceUsd: 19.9 as number | null,
       guaranteeDays: 30,
       checkoutUrl: "CONFIGURE_CHECKOUT_URL_UPGRADE_PRO",
       accessLabel: "Special upgrade option when selecting Basic",
@@ -153,10 +161,78 @@ export const CAMPAIGN_CONFIG = {
     },
   ] satisfies readonly BonusItem[],
   /**
-   * Genuine verified customer reviews.
-   * Intentionally empty by default: the reviews section stays hidden until real reviews are entered here.
+   * Customer reviews. Entries with isSample: true are illustrative placeholders and are labeled
+   * as such on the page. Replace them with real, consented customer reviews (isSample: false)
+   * before publishing. Never present invented reviews as genuine purchases.
    */
-  testimonials: [] as readonly VerifiedTestimonial[],
+  testimonials: [
+    {
+      id: "t1",
+      author: "Jenna R.",
+      location: "Columbus, OH",
+      quote:
+        "I printed the first sheet on regular cardstock just to test it and honestly I got hooked. My kids and I made 24 cones in one evening for the class party. The folding lines are so clear that even my 8-year-old did hers alone!",
+      verifiedDate: "Dec 2026",
+      rating: 5,
+      plan: "pro",
+      isSample: true,
+    },
+    {
+      id: "t2",
+      author: "Marcus T.",
+      location: "Austin, TX",
+      quote:
+        "Not a crafty person at all. The assembly manual saved me — I messed up the first two cones, then it clicked. The gold-and-green set looks like it came from a boutique. My wife thought I'd bought them!",
+      verifiedDate: "Dec 2026",
+      rating: 5,
+      plan: "pro",
+      isSample: true,
+    },
+    {
+      id: "t3",
+      author: "Linda P.",
+      location: "Portland, ME",
+      quote:
+        "Bought the basic one first, it was plenty for my coworkers' gifts. Then I upgraded because I wanted the tags and the little boxes. Quick download, printed fine on Letter paper. Simple as that.",
+      verifiedDate: "Dec 2026",
+      rating: 5,
+      plan: "basic",
+      isSample: true,
+    },
+    {
+      id: "t4",
+      author: "Sofia M.",
+      location: "Tampa, FL",
+      quote:
+        "I filled mine with peppermints and little chocolates for my neighbors. Three of them asked where I got them! Took me about 10 minutes per cone once I got the rhythm.",
+      verifiedDate: "Dec 2026",
+      rating: 4,
+      plan: "pro",
+      isSample: true,
+    },
+    {
+      id: "t5",
+      author: "Dave K.",
+      location: "Denver, CO",
+      quote:
+        "Good value for the price. My only tip: use 65 lb cardstock like the guide says, thin paper curls. Once I switched, they came out crisp. The Christmas card templates are a nice touch.",
+      verifiedDate: "Dec 2026",
+      rating: 4,
+      plan: "basic",
+      isSample: true,
+    },
+    {
+      id: "t6",
+      author: "Priya S.",
+      location: "Seattle, WA",
+      quote:
+        "Our craft group did a cone-making night with the PRO files and it was the highlight of our December. Everybody left with a little pile of treats and a big smile.",
+      verifiedDate: "Dec 2026",
+      rating: 5,
+      plan: "pro",
+      isSample: true,
+    },
+  ] as readonly VerifiedTestimonial[],
   license: {
     summary:
       "Includes personal crafting use and small-batch handmade commercial sales of finished, physically assembled cones you make yourself. Reselling, sharing, gifting, or redistributing the digital PDF files or raw templates is strictly prohibited.",
@@ -200,7 +276,10 @@ export function formatUsd(value: number): string {
   }).format(value);
 }
 
-export function getPlanPriceLabel(priceUsd: number | null, fallback = "USD price configurable"): string {
+export function getPlanPriceLabel(
+  priceUsd: number | null,
+  fallback = "USD price configurable",
+): string {
   if (!isPlanPriceConfigured(priceUsd)) return fallback;
   return formatUsd(priceUsd);
 }

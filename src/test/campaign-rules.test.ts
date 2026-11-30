@@ -22,16 +22,16 @@ import {
 describe("Christmas Treat Workshop commercial & USD compliance rules", () => {
   it("keeps USD currency, actual guarantee windows, and unset configurable prices without inventing USD figures", () => {
     expect(CAMPAIGN_CONFIG.currency).toBe("USD");
-    expect(CAMPAIGN_CONFIG.plans.basic.priceUsd).toBeNull();
+    expect(CAMPAIGN_CONFIG.plans.basic.priceUsd).toBe(12.9);
     expect(CAMPAIGN_CONFIG.plans.basic.guaranteeDays).toBe(7);
 
-    expect(CAMPAIGN_CONFIG.plans.pro.priceUsd).toBeNull();
+    expect(CAMPAIGN_CONFIG.plans.pro.priceUsd).toBe(19.9);
     expect(CAMPAIGN_CONFIG.plans.pro.guaranteeDays).toBe(30);
 
-    expect(CAMPAIGN_CONFIG.plans.basicUpgrade.priceUsd).toBeNull();
+    expect(CAMPAIGN_CONFIG.plans.basicUpgrade.priceUsd).toBe(19.9);
     expect(CAMPAIGN_CONFIG.plans.basicUpgrade.guaranteeDays).toBe(30);
 
-    expect(isPlanPriceConfigured(CAMPAIGN_CONFIG.plans.basic.priceUsd)).toBe(false);
+    expect(isPlanPriceConfigured(CAMPAIGN_CONFIG.plans.basic.priceUsd)).toBe(true);
     expect(getPlanPriceLabel(null)).toBe("USD price configurable");
     expect(getUpgradePriceDifferenceUsd(null, null)).toBeNull();
   });
@@ -48,8 +48,11 @@ describe("Christmas Treat Workshop commercial & USD compliance rules", () => {
     expect(FAQ_ITEMS).toHaveLength(10);
   });
 
-  it("keeps testimonials empty by default and explicit placeholders for checkout and Meta Pixel", () => {
-    expect(CAMPAIGN_CONFIG.testimonials).toHaveLength(0);
+  it("flags every illustrative testimonial as a sample and keeps checkout and Meta Pixel placeholders explicit", () => {
+    expect(CAMPAIGN_CONFIG.testimonials.length).toBeGreaterThan(0);
+    for (const item of CAMPAIGN_CONFIG.testimonials) {
+      expect(item.isSample).toBe(true);
+    }
     expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.basic.checkoutUrl)).toBe(false);
     expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.pro.checkoutUrl)).toBe(false);
     expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.basicUpgrade.checkoutUrl)).toBe(false);

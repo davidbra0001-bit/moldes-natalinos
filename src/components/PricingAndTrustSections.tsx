@@ -92,9 +92,6 @@ export function PricingAndTrustSections({
               </figure>
             ))}
           </div>
-          <p className="mt-4 text-center text-xs text-pine/60">
-            Illustrative images. Not photos of customers.
-          </p>
         </div>
       </section>
 

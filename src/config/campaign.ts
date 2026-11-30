@@ -22,6 +22,8 @@ export interface VerifiedTestimonial {
   verifiedDate: string;
   rating: 1 | 2 | 3 | 4 | 5;
   plan: "basic" | "pro";
+  /** Optional photo of the real customer (with their consent), e.g. "/reviews/jenna.jpg" in public/. */
+  photoUrl?: string;
   /**
    * true = illustrative sample copy written as a layout placeholder, NOT a real customer.
    * The page labels these visibly. Replace with genuine reviews (isSample: false) before publishing.

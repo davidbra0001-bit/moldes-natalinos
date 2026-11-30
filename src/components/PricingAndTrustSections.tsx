@@ -103,12 +103,21 @@ export function PricingAndTrustSections({
                     </blockquote>
                   </div>
                   <figcaption className="mt-6 flex items-center gap-3 border-t border-pine/10 pt-4">
-                    <span
-                      aria-hidden="true"
-                      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-pine text-sm text-gold"
-                    >
-                      {item.author.charAt(0)}
-                    </span>
+                    {item.photoUrl ? (
+                      <img
+                        src={item.photoUrl}
+                        alt={`Photo of ${item.author}`}
+                        loading="lazy"
+                        className="size-12 shrink-0 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-pine text-sm text-gold"
+                      >
+                        {item.author.charAt(0)}
+                      </span>
+                    )}
                     <span className="min-w-0 text-xs text-pine/70">
                       <span className="block text-sm font-medium text-pine">{item.author}</span>
                       {item.location} • {item.plan === "pro" ? "PRO Plan" : "Basic Plan"}

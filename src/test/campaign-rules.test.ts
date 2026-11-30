@@ -48,11 +48,8 @@ describe("Christmas Treat Workshop commercial & USD compliance rules", () => {
     expect(FAQ_ITEMS).toHaveLength(10);
   });
 
-  it("flags every illustrative testimonial as a sample and keeps checkout and Meta Pixel placeholders explicit", () => {
-    expect(CAMPAIGN_CONFIG.testimonials.length).toBeGreaterThan(0);
-    for (const item of CAMPAIGN_CONFIG.testimonials) {
-      expect(item.isSample).toBe(true);
-    }
+  it("keeps testimonials empty until real reviews exist and checkout and Meta Pixel placeholders explicit", () => {
+    expect(CAMPAIGN_CONFIG.testimonials).toHaveLength(0);
     expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.basic.checkoutUrl)).toBe(false);
     expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.pro.checkoutUrl)).toBe(false);
     expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.basicUpgrade.checkoutUrl)).toBe(false);

@@ -177,8 +177,8 @@ export const CAMPAIGN_CONFIG = {
     note: "Request a full refund within your chosen plan's guarantee window through the official checkout platform or our support contact below.",
   },
   analytics: {
-    /** Replace with your numeric Meta Pixel ID before publishing. */
-    metaPixelId: "CONFIGURE_META_PIXEL_ID",
+    /** Meta Pixel ID (loads only after explicit cookie consent). */
+    metaPixelId: "2750641055353805",
     consentStorageKey: "fmn_analytics_consent_v1",
   },
   legal: {

@@ -145,15 +145,70 @@ export function initMetaPixelWithConsent(consent: ConsentState): boolean {
   return true;
 }
 
+export function revokeMetaPixelConsent(): void {
+  if (typeof window === "undefined") return;
+  window.fbq?.("consent", "revoke");
+}
+
+export type MetaPayload = Record<string, unknown>;
+export type MetaStandardEvent =
+  "ViewContent" | "AddToCart" | "InitiateCheckout" | "Lead" | "Purchase";
+
+let trackingUtmContext: UtmParams = {};
+
+/** Registers the visitor's campaign UTMs so they are attached to every pixel event. */
+export function setTrackingContext(utms: UtmParams): void {
+  trackingUtmContext = utms;
+}
+
+/** Unique id used as Meta `eventID` so browser and future server (CAPI) events can be deduplicated. */
+export function createEventId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function withCampaignContext(payload: MetaPayload): MetaPayload {
+  const context: MetaPayload = {};
+  for (const key of [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_content",
+    "utm_term",
+  ] as const) {
+    const value = trackingUtmContext[key];
+    if (value) context[key] = value;
+  }
+  return { ...context, ...payload };
+}
+
+function canSendMetaEvent(consent: ConsentState): boolean {
+  if (typeof window === "undefined" || consent !== "granted") return false;
+  if (isPlaceholderValue(CAMPAIGN_CONFIG.analytics.metaPixelId)) return false;
+  return typeof window.fbq === "function";
+}
+
 export function trackMetaPixelEvent(
   consent: ConsentState,
-  eventName: "ViewContent" | "InitiateCheckout",
-  payload: Record<string, string | number>,
+  eventName: MetaStandardEvent,
+  payload: MetaPayload,
+  eventId: string = createEventId(),
 ): boolean {
-  if (typeof window === "undefined" || consent !== "granted") return false;
-  const pixelId = CAMPAIGN_CONFIG.analytics.metaPixelId;
-  if (isPlaceholderValue(pixelId) || !window.fbq) return false;
-  window.fbq("track", eventName, payload);
+  if (!canSendMetaEvent(consent)) return false;
+  window.fbq?.("track", eventName, withCampaignContext(payload), { eventID: eventId });
+  return true;
+}
+
+export function trackMetaPixelCustomEvent(
+  consent: ConsentState,
+  eventName: string,
+  payload: MetaPayload = {},
+  eventId: string = createEventId(),
+): boolean {
+  if (!canSendMetaEvent(consent)) return false;
+  window.fbq?.("trackCustom", eventName, withCampaignContext(payload), { eventID: eventId });
   return true;
 }
 

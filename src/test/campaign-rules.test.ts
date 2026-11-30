@@ -12,11 +12,14 @@ import {
   isPlaceholderValue,
 } from "@/config/campaign";
 import { FAQ_ITEMS } from "@/config/content";
+import { getNewScrollThresholds } from "@/hooks/use-advanced-tracking";
 import {
   buildCheckoutUrlWithUtms,
   calculateBreakEvenUnits,
   calculateProfitSimulation,
   readUtmParamsFromSearch,
+  trackMetaPixelCustomEvent,
+  trackMetaPixelEvent,
 } from "@/lib/tracking";
 
 describe("Christmas Treat Workshop commercial & USD compliance rules", () => {
@@ -48,12 +51,11 @@ describe("Christmas Treat Workshop commercial & USD compliance rules", () => {
     expect(FAQ_ITEMS).toHaveLength(10);
   });
 
-  it("keeps testimonials empty until real reviews exist and checkout and Meta Pixel placeholders explicit", () => {
+  it("keeps testimonials empty until real reviews exist and checkout placeholders explicit", () => {
     expect(CAMPAIGN_CONFIG.testimonials).toHaveLength(0);
     expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.basic.checkoutUrl)).toBe(false);
     expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.pro.checkoutUrl)).toBe(false);
     expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.basicUpgrade.checkoutUrl)).toBe(false);
-    expect(isPlaceholderValue(CAMPAIGN_CONFIG.analytics.metaPixelId)).toBe(true);
   });
 
   it("preserves and appends UTM parameters only on configured live checkout URLs", () => {
@@ -104,5 +106,24 @@ describe("Christmas Treat Workshop commercial & USD compliance rules", () => {
   it("calculates real calendar days remaining until the configured Christmas date", () => {
     const days = getDaysUntilChristmas(new Date("2026-12-20T12:00:00"));
     expect(days).toBe(5);
+  });
+});
+
+describe("advanced Meta Pixel tracking", () => {
+  it("uses the configured Pixel ID", () => {
+    expect(CAMPAIGN_CONFIG.analytics.metaPixelId).toBe("2750641055353805");
+    expect(isPlaceholderValue(CAMPAIGN_CONFIG.analytics.metaPixelId)).toBe(false);
+  });
+
+  it("never sends events without consent", () => {
+    expect(trackMetaPixelEvent("denied", "ViewContent", {})).toBe(false);
+    expect(trackMetaPixelEvent("unknown", "InitiateCheckout", {})).toBe(false);
+    expect(trackMetaPixelCustomEvent("denied", "ScrollDepth", { percent: 25 })).toBe(false);
+  });
+
+  it("reports only new scroll depth thresholds", () => {
+    expect(getNewScrollThresholds(10, new Set())).toEqual([]);
+    expect(getNewScrollThresholds(60, new Set())).toEqual([25, 50]);
+    expect(getNewScrollThresholds(95, new Set([25, 50]))).toEqual([75, 90]);
   });
 });

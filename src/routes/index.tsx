@@ -19,12 +19,16 @@ import {
   isPlanPriceConfigured,
   type PlanConfig,
 } from "@/config/campaign";
+import { useAdvancedTracking } from "@/hooks/use-advanced-tracking";
 import {
   buildCheckoutUrlWithUtms,
   captureAndPersistUtmParams,
   initMetaPixelWithConsent,
   readStoredConsent,
+  revokeMetaPixelConsent,
   saveConsent,
+  createEventId,
+  trackMetaPixelCustomEvent,
   trackMetaPixelEvent,
   type ConsentState,
   type UtmParams,
@@ -71,6 +75,8 @@ function ChristmasTreatWorkshopLanding() {
       initMetaPixelWithConsent("granted");
     }
   }, []);
+
+  useAdvancedTracking(consent, utms);
 
   useEffect(() => {
     const onScroll = () => {
@@ -170,14 +176,19 @@ function ChristmasTreatWorkshopLanding() {
 
   const proceedToCheckout = useCallback(
     (plan: PlanConfig) => {
-      const payload: Record<string, string | number> = {
+      const payload: Record<string, unknown> = {
         content_name: plan.name,
+        content_type: "product",
+        content_ids: [plan.key],
+        contents: [{ id: plan.key, quantity: 1 }],
+        num_items: 1,
         currency: CAMPAIGN_CONFIG.currency,
       };
       if (isPlanPriceConfigured(plan.priceUsd)) {
         payload["value"] = plan.priceUsd;
       }
-      trackMetaPixelEvent(consent, "InitiateCheckout", payload);
+      trackMetaPixelEvent(consent, "AddToCart", payload);
+      trackMetaPixelEvent(consent, "InitiateCheckout", payload, createEventId());
 
       if (!isCheckoutConfigured(plan.checkoutUrl)) {
         setPendingPlaceholderPlan(plan);
@@ -192,14 +203,17 @@ function ChristmasTreatWorkshopLanding() {
 
   const handleSelectBasic = useCallback(() => {
     const upgrade = CAMPAIGN_CONFIG.plans.basicUpgrade;
-    const payload: Record<string, string | number> = {
+    const payload: Record<string, unknown> = {
       content_name: "Basic to PRO Upgrade Modal",
+      content_type: "product",
+      content_ids: [upgrade.key],
       currency: CAMPAIGN_CONFIG.currency,
     };
     if (isPlanPriceConfigured(upgrade.priceUsd)) {
       payload["value"] = upgrade.priceUsd;
     }
     trackMetaPixelEvent(consent, "ViewContent", payload);
+    trackMetaPixelCustomEvent(consent, "BasicPlanSelected", { plan: "basic" });
     setUpgradeModalOpen(true);
   }, [consent]);
 
@@ -208,14 +222,16 @@ function ChristmasTreatWorkshopLanding() {
   }, [proceedToCheckout]);
 
   const handleAcceptUpgrade = useCallback(() => {
+    trackMetaPixelCustomEvent(consent, "UpgradeAccepted", { plan: "pro" });
     setUpgradeModalOpen(false);
     proceedToCheckout(CAMPAIGN_CONFIG.plans.basicUpgrade);
-  }, [proceedToCheckout]);
+  }, [consent, proceedToCheckout]);
 
   const handleDeclineUpgrade = useCallback(() => {
+    trackMetaPixelCustomEvent(consent, "UpgradeDeclined", { plan: "basic" });
     setUpgradeModalOpen(false);
     proceedToCheckout(CAMPAIGN_CONFIG.plans.basic);
-  }, [proceedToCheckout]);
+  }, [consent, proceedToCheckout]);
 
   const handleAcceptConsent = useCallback(() => {
     saveConsent("granted");
@@ -225,6 +241,7 @@ function ChristmasTreatWorkshopLanding() {
 
   const handleDeclineConsent = useCallback(() => {
     saveConsent("denied");
+    revokeMetaPixelConsent();
     setConsent("denied");
   }, []);
 

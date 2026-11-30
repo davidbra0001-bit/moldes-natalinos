@@ -7,6 +7,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import inspirationOne from "@/assets/inspiration-cone-selfie-1.webp";
+import inspirationTwo from "@/assets/inspiration-cone-selfie-2.webp";
 import {
   CAMPAIGN_CONFIG,
   getDaysUntilChristmas,
@@ -49,6 +51,53 @@ export function PricingAndTrustSections({
 
   return (
     <>
+      <section id="inspiration" className="bg-cream py-16 sm:py-24">
+        <div className="mx-auto max-w-5xl px-5 sm:px-8">
+          <div data-reveal className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-medium tracking-[0.18em] text-crimson uppercase">
+              Get inspired
+            </p>
+            <h2 className="mt-3 font-display text-4xl leading-tight font-medium text-pine sm:text-5xl">
+              The kind of gift you can make
+            </h2>
+            <p className="mt-3 text-base text-pine/75">
+              Paper cones filled with chocolates, topped with a ribbon — handmade with a sheet of
+              paper and a pair of scissors.
+            </p>
+          </div>
+          <div data-stagger-group className="mt-10 grid gap-6 sm:grid-cols-2">
+            {[
+              {
+                src: inspirationOne,
+                alt: "Smiling woman holding a red and gold paper cone filled with chocolates",
+              },
+              {
+                src: inspirationTwo,
+                alt: "Smiling woman in a red sweater holding a snowflake paper cone with a gold bow",
+              },
+            ].map((img) => (
+              <figure
+                key={img.src}
+                data-stagger-item
+                className="overflow-hidden rounded-[2rem] border-4 border-gold/60 bg-card editorial-shadow"
+              >
+                <img
+                  src={img.src}
+                  alt={img.alt}
+                  loading="lazy"
+                  width={1254}
+                  height={1254}
+                  className="aspect-square w-full object-cover"
+                />
+              </figure>
+            ))}
+          </div>
+          <p className="mt-4 text-center text-xs text-pine/60">
+            Illustrative images. Not photos of customers.
+          </p>
+        </div>
+      </section>
+
       {verifiedTestimonials.length > 0 && (
         <section id="reviews" className="relative overflow-hidden bg-cream-warm py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">

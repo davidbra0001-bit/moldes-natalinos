@@ -60,7 +60,7 @@ export const CAMPAIGN_CONFIG = {
       name: "Basic Plan",
       priceUsd: 12.9 as number | null,
       guaranteeDays: 7,
-      checkoutUrl: "CONFIGURE_CHECKOUT_URL_BASIC",
+      checkoutUrl: "https://go.centerpag.com/PPU38CQI5BI",
       accessLabel: "Instant digital PDF delivery after payment",
       features: [
         "500+ printable Christmas paper cone templates ready to download",
@@ -75,7 +75,7 @@ export const CAMPAIGN_CONFIG = {
       name: "PRO Plan",
       priceUsd: 19.9 as number | null,
       guaranteeDays: 30,
-      checkoutUrl: "CONFIGURE_CHECKOUT_URL_PRO",
+      checkoutUrl: "https://go.centerpag.com/PPU38CQI5BK",
       accessLabel: "Instant full library & all 6 bonuses",
       features: [
         "Everything in the Basic Plan (500+ printable Christmas templates)",
@@ -91,7 +91,7 @@ export const CAMPAIGN_CONFIG = {
       /** Total after upgrading from Basic = the PRO price (customer pays only the difference). */
       priceUsd: 19.9 as number | null,
       guaranteeDays: 30,
-      checkoutUrl: "CONFIGURE_CHECKOUT_URL_UPGRADE_PRO",
+      checkoutUrl: "https://go.centerpag.com/PPU38CQI5BK",
       accessLabel: "Special upgrade option when selecting Basic",
       features: [
         "Full PRO Plan library organized by holiday theme and style",

@@ -51,11 +51,16 @@ describe("Christmas Treat Workshop commercial & USD compliance rules", () => {
     expect(FAQ_ITEMS).toHaveLength(10);
   });
 
-  it("keeps testimonials empty until real reviews exist and checkout placeholders explicit", () => {
+  it("keeps testimonials empty until real reviews exist and uses the live CenterPag checkouts", () => {
     expect(CAMPAIGN_CONFIG.testimonials).toHaveLength(0);
-    expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.basic.checkoutUrl)).toBe(false);
-    expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.pro.checkoutUrl)).toBe(false);
-    expect(isCheckoutConfigured(CAMPAIGN_CONFIG.plans.basicUpgrade.checkoutUrl)).toBe(false);
+    const { basic, pro, basicUpgrade } = CAMPAIGN_CONFIG.plans;
+    expect(basic.checkoutUrl).toBe("https://go.centerpag.com/PPU38CQI5BI");
+    expect(pro.checkoutUrl).toBe("https://go.centerpag.com/PPU38CQI5BK");
+    // Upgrading from Basic charges the full PRO price, so it uses the PRO checkout.
+    expect(basicUpgrade.checkoutUrl).toBe(pro.checkoutUrl);
+    for (const plan of [basic, pro, basicUpgrade]) {
+      expect(isCheckoutConfigured(plan.checkoutUrl)).toBe(true);
+    }
   });
 
   it("preserves and appends UTM parameters only on configured live checkout URLs", () => {

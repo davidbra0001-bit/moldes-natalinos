@@ -10,15 +10,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { CATALOG_ITEMS, type CatalogItem } from "@/config/content";
+import { CATALOG_ITEMS } from "@/config/content";
 import { TwinklingLightsOverlay } from "@/components/SnowfallOverlay";
+import { useI18n } from "@/i18n";
 
 export function CatalogAndEmotionSections() {
   const railRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const { t } = useI18n();
+  const items = CATALOG_ITEMS.map((item) => ({ ...item, ...t.catalog.items[item.id] }));
 
-  const activeItem: CatalogItem | undefined =
-    activeIndex !== null ? CATALOG_ITEMS[activeIndex] : undefined;
+  const activeItem = activeIndex !== null ? items[activeIndex] : undefined;
 
   const scrollRail = (direction: "prev" | "next") => {
     const rail = railRef.current;
@@ -47,19 +49,16 @@ export function CatalogAndEmotionSections() {
           >
             <div className="min-w-0 max-w-2xl">
               <h2 className="font-display text-3xl leading-tight font-semibold text-pine sm:text-4xl">
-                A curated preview of the 500+ printable templates
+                {t.catalog.title}
               </h2>
-              <p className="mt-2.5 text-base text-pine/75">
-                Scroll across heritage cranberry, evergreen botanical, and Nordic ivory styles. Tap
-                any cone to inspect paper weight and gifting ideas.
-              </p>
+              <p className="mt-2.5 text-base text-pine/75">{t.catalog.subtitle}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Button
                 type="button"
                 variant="pineOutline"
                 size="icon"
-                aria-label="Scroll catalog left"
+                aria-label={t.catalog.scrollLeft}
                 onClick={() => scrollRail("prev")}
                 className="rounded-full"
               >
@@ -69,7 +68,7 @@ export function CatalogAndEmotionSections() {
                 type="button"
                 variant="pineOutline"
                 size="icon"
-                aria-label="Scroll catalog right"
+                aria-label={t.catalog.scrollRight}
                 onClick={() => scrollRail("next")}
                 className="rounded-full"
               >
@@ -83,12 +82,12 @@ export function CatalogAndEmotionSections() {
           ref={railRef}
           className="catalog-scroll mx-auto mt-10 flex max-w-6xl snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:px-8"
         >
-          {CATALOG_ITEMS.map((item, idx) => (
+          {items.map((item, idx) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setActiveIndex(idx)}
-              aria-label={`Inspect ${item.title} in lightbox`}
+              aria-label={t.catalog.inspect(item.title)}
               className="group w-[78vw] max-w-[300px] shrink-0 snap-start cursor-pointer text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold-deep"
             >
               <div className="relative overflow-hidden rounded-2xl border border-pine/15 bg-pine">
@@ -108,9 +107,7 @@ export function CatalogAndEmotionSections() {
               <p className="mt-3 text-xs font-semibold tracking-wider text-gold-deep uppercase">
                 {item.category}
               </p>
-              <h3 className="mt-1 font-display text-xl font-semibold text-pine">
-                {item.title}
-              </h3>
+              <h3 className="mt-1 font-display text-xl font-semibold text-pine">{item.title}</h3>
               <p className="mt-1 text-xs text-pine/70">{item.paperNote}</p>
             </button>
           ))}
@@ -148,21 +145,21 @@ export function CatalogAndEmotionSections() {
                       </DialogDescription>
                     </DialogHeader>
                     <div className="mt-5 space-y-2 border-t border-gold/20 pt-4 text-xs">
-                      <p className="text-gold">Suggested cardstock: {activeItem.paperNote}</p>
+                      <p className="text-gold">{t.catalog.suggestedPaper(activeItem.paperNote)}</p>
                       <p className="text-cream/75">{activeItem.occasionNote}</p>
                     </div>
                   </div>
 
                   <div className="mt-6 flex items-center justify-between gap-3 border-t border-gold/20 pt-4">
                     <span className="text-xs text-cream/65">
-                      {(activeIndex ?? 0) + 1} of {CATALOG_ITEMS.length}
+                      {t.catalog.counter((activeIndex ?? 0) + 1, items.length)}
                     </span>
                     <div className="flex items-center gap-2">
                       <Button
                         type="button"
                         variant="creamOutline"
                         size="icon"
-                        aria-label="Previous template"
+                        aria-label={t.catalog.previous}
                         onClick={() => navigateLightbox(-1)}
                         className="rounded-full"
                       >
@@ -172,7 +169,7 @@ export function CatalogAndEmotionSections() {
                         type="button"
                         variant="creamOutline"
                         size="icon"
-                        aria-label="Next template"
+                        aria-label={t.catalog.next}
                         onClick={() => navigateLightbox(1)}
                         className="rounded-full"
                       >
@@ -187,7 +184,10 @@ export function CatalogAndEmotionSections() {
         </Dialog>
       </section>
 
-      <section id="story" className="relative overflow-hidden bg-pine py-20 text-cream gold-aura sm:py-28">
+      <section
+        id="story"
+        className="relative overflow-hidden bg-pine py-20 text-cream gold-aura sm:py-28"
+      >
         <TwinklingLightsOverlay />
         <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
           <div
@@ -196,7 +196,7 @@ export function CatalogAndEmotionSections() {
           >
             <img
               src={emotionalHandsImg}
-              alt="Hands tying a warm gold satin ribbon around a handmade Christmas paper cone in front of a glowing tree"
+              alt={t.story.imageAlt}
               width={900}
               height={1350}
               loading="lazy"
@@ -208,16 +208,9 @@ export function CatalogAndEmotionSections() {
           <blockquote data-reveal className="space-y-6">
             <div className="h-px w-14 bg-gold" aria-hidden="true" />
             <p className="font-display text-3xl leading-[1.2] font-medium text-cream italic sm:text-5xl">
-              “The best gift isn&apos;t always the most expensive one. It&apos;s the one that
-              carries a piece of you.”
+              {t.story.quote}
             </p>
-            <p className="max-w-xl text-base leading-relaxed text-cream/80">
-              When a friend, teacher, or neighbor receives a treat cone folded and tied by hand,
-              they feel the thoughtfulness behind every crisp crease and satin bow. Whether you are
-              starting a cozy kitchen-table tradition with family or crafting small-batch favors for
-              your community, handmade details turn simple paper and sweets into lasting holiday
-              warmth.
-            </p>
+            <p className="max-w-xl text-base leading-relaxed text-cream/80">{t.story.body}</p>
           </blockquote>
         </div>
       </section>

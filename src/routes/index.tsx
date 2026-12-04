@@ -19,6 +19,9 @@ import {
   isPlanPriceConfigured,
   type PlanConfig,
 } from "@/config/campaign";
+import { detectLocale } from "@/i18n/detect";
+import { I18nProvider, MESSAGES } from "@/i18n";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, type Locale } from "@/i18n/locales";
 import { useAdvancedTracking } from "@/hooks/use-advanced-tracking";
 import { sendMetaServerEvent } from "@/lib/meta-capi";
 import {
@@ -29,6 +32,7 @@ import {
   registerServerEventSender,
   revokeMetaPixelConsent,
   saveConsent,
+  setAudienceContext,
   createEventId,
   trackMetaPixelCustomEvent,
   trackMetaPixelEvent,
@@ -36,30 +40,60 @@ import {
   type UtmParams,
 } from "@/lib/tracking";
 
+const SITE_URL = "https://christmas-templates.vercel.app/";
+
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Christmas Treat Workshop — 500+ Printable Christmas Cone Templates (PDF)" },
-      {
-        name: "description",
-        content:
-          "Turn a single sheet of cardstock into boutique-style Christmas treat cones with 500+ printable US Letter & A4 PDF templates for gifting or local handmade sales.",
-      },
-      {
-        property: "og:title",
-        content: "Christmas Treat Workshop — 500+ Printable Christmas Templates",
-      },
-      {
-        property: "og:description",
-        content:
-          "Craft boutique-style holiday paper treat cones at home with 500+ printable templates ready to print, cut, and assemble.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: ChristmasTreatWorkshopLanding,
+  validateSearch: (search: Record<string, unknown>): { lang?: string } =>
+    typeof search["lang"] === "string" ? { lang: search["lang"] } : {},
+  loaderDeps: ({ search }) => ({ lang: search.lang }),
+  loader: ({ deps }) => detectLocale({ data: { lang: deps.lang } }),
+  head: ({ loaderData }) => {
+    const locale = loaderData?.locale ?? DEFAULT_LOCALE;
+    const meta = MESSAGES[locale].meta;
+    return {
+      meta: [
+        { title: meta.title },
+        { name: "description", content: meta.description },
+        { property: "og:title", content: meta.ogTitle },
+        { property: "og:description", content: meta.ogDescription },
+        { property: "og:locale", content: LOCALE_TAGS[locale].replace("-", "_") },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [
+        ...LOCALES.map((l) => ({
+          rel: "alternate",
+          hrefLang: l,
+          href: `${SITE_URL}?lang=${l}`,
+        })),
+        { rel: "alternate", hrefLang: "x-default", href: SITE_URL },
+      ],
+    };
+  },
+  component: LocalizedLanding,
 });
+
+function LocalizedLanding() {
+  const { locale, country } = Route.useLoaderData();
+  const handleLocaleChange = useCallback((next: Locale) => {
+    setAudienceContext({ content_language: next });
+  }, []);
+
+  useEffect(() => {
+    setAudienceContext({
+      content_language: locale,
+      ...(country ? { visitor_country: country } : {}),
+    });
+    // Run once per page load; later switches go through handleLocaleChange.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <I18nProvider key={locale} initialLocale={locale} onLocaleChange={handleLocaleChange}>
+      <ChristmasTreatWorkshopLanding />
+    </I18nProvider>
+  );
+}
 
 function ChristmasTreatWorkshopLanding() {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -280,7 +314,6 @@ function ChristmasTreatWorkshopLanding() {
 
       <CheckoutPlaceholderModal
         plan={pendingPlaceholderPlan}
-        utms={utms}
         onClose={() => setPendingPlaceholderPlan(null)}
       />
 

@@ -28,3 +28,17 @@ Variáveis de ambiente do servidor (Vercel → Settings → Environment Variable
 | `META_CAPI_ACCESS_TOKEN` | Token da API de Conversões. Sem ela, o envio pelo servidor fica desligado. |
 | `META_TEST_EVENT_CODE` | Só durante testes (ex.: `TEST59251`). Remova depois: com ela, todos os eventos viram teste. |
 | `META_PIXEL_ID` | Opcional; por padrão usa o ID do `campaign.ts`. |
+
+## Multilanguage (automatic by visitor IP)
+
+The landing page is rendered on the server in the visitor's language: English, German, French, Spanish, Italian, Portuguese or Dutch.
+
+How the language is picked, in order:
+
+1. `?lang=de` (or `fr`, `es`, `it`, `pt`, `nl`, `en`) in the URL — also saved in the `fmn_locale` cookie.
+2. The `fmn_locale` cookie (set by the language selector in the header).
+3. The visitor's country from the IP (`x-vercel-ip-country` on Vercel). Multilingual countries (CH, BE, LU) use the browser language to choose; otherwise CH → de, BE → nl, LU → fr.
+4. The browser's `Accept-Language`, then English.
+
+Country map: `src/i18n/locales.ts`. Texts: `src/i18n/messages/*.ts` (a test checks every language has the same keys as `en.ts`).
+Plan prices are always shown in US dollars, because the checkout charges USD. Every Meta event carries `content_language` and `visitor_country`.

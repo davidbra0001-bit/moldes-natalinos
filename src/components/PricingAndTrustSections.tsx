@@ -12,13 +12,12 @@ import inspirationTwo from "@/assets/inspiration-cone-selfie-2.webp";
 import {
   CAMPAIGN_CONFIG,
   getDaysUntilChristmas,
-  formatUsd,
-  getPlanPriceLabel,
   hasUnsetCommercialConfig,
   isPlanPriceConfigured,
 } from "@/config/campaign";
-import { BENEFIT_ANCHOR_ITEMS, FAQ_ITEMS } from "@/config/content";
+import { COMPARISON_BASIC_INCLUDED } from "@/config/content";
 import { TwinklingLightsOverlay } from "@/components/SnowfallOverlay";
+import { useI18n } from "@/i18n";
 import type { ConsentState } from "@/lib/tracking";
 
 interface PricingAndTrustProps {
@@ -36,6 +35,7 @@ export function PricingAndTrustSections({
   consent,
   onResetConsent,
 }: PricingAndTrustProps) {
+  const { t, formatPrice, formatDate } = useI18n();
   const { basic, pro } = CAMPAIGN_CONFIG.plans;
   const verifiedTestimonials = CAMPAIGN_CONFIG.testimonials;
   const hasSampleReviews = verifiedTestimonials.some((t) => t.isSample);
@@ -46,8 +46,8 @@ export function PricingAndTrustSections({
   const daysUntilChristmas = getDaysUntilChristmas();
   const showPrelaunchNotice = hasUnsetCommercialConfig();
 
-  const basicPriceLabel = getPlanPriceLabel(basic.priceUsd, "USD price pending");
-  const proPriceLabel = getPlanPriceLabel(pro.priceUsd, "USD price pending");
+  const basicPriceLabel = isPlanPriceConfigured(basic.priceUsd) ? formatPrice(basic.priceUsd) : "";
+  const proPriceLabel = isPlanPriceConfigured(pro.priceUsd) ? formatPrice(pro.priceUsd) : "";
 
   return (
     <>
@@ -55,26 +55,17 @@ export function PricingAndTrustSections({
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
           <div data-reveal className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-medium tracking-[0.18em] text-crimson uppercase">
-              Get inspired
+              {t.inspiration.eyebrow}
             </p>
             <h2 className="mt-3 font-display text-4xl leading-tight font-medium text-pine sm:text-5xl">
-              The kind of gift you can make
+              {t.inspiration.title}
             </h2>
-            <p className="mt-3 text-base text-pine/75">
-              Paper cones filled with chocolates, topped with a ribbon — handmade with a sheet of
-              paper and a pair of scissors.
-            </p>
+            <p className="mt-3 text-base text-pine/75">{t.inspiration.subtitle}</p>
           </div>
           <div data-stagger-group className="mt-10 grid gap-6 sm:grid-cols-2">
             {[
-              {
-                src: inspirationOne,
-                alt: "Smiling woman holding a red and gold paper cone filled with chocolates",
-              },
-              {
-                src: inspirationTwo,
-                alt: "Smiling woman in a red sweater holding a snowflake paper cone with a gold bow",
-              },
+              { src: inspirationOne, alt: t.inspiration.alts[0] },
+              { src: inspirationTwo, alt: t.inspiration.alts[1] },
             ].map((img) => (
               <figure
                 key={img.src}
@@ -100,21 +91,18 @@ export function PricingAndTrustSections({
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div data-reveal className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-medium tracking-[0.18em] text-crimson uppercase">
-                Kind words from the craft table
+                {t.reviews.eyebrow}
               </p>
               <h2 className="mt-3 font-display text-4xl leading-tight font-medium text-pine sm:text-5xl">
-                What makers are saying
+                {t.reviews.title}
               </h2>
-              <p className="mt-3 text-base text-pine/75">
-                Real kitchens, real cardstock, real holiday chaos — and a lot of happy treat cones.
-              </p>
+              <p className="mt-3 text-base text-pine/75">{t.reviews.subtitle}</p>
               {hasSampleReviews && (
                 <p
                   role="note"
                   className="mx-auto mt-5 inline-block rounded-full border border-crimson/30 bg-crimson/5 px-4 py-1.5 text-xs text-crimson"
                 >
-                  Sample reviews for layout preview — replace with real customer feedback before
-                  publishing.
+                  {t.reviews.sampleNotice}
                 </p>
               )}
             </div>
@@ -127,14 +115,14 @@ export function PricingAndTrustSections({
                 >
                   {item.isSample && (
                     <span className="absolute -top-3 right-5 rounded-full bg-pine px-3 py-1 text-[10px] tracking-wider text-gold uppercase">
-                      Sample
+                      {t.reviews.sampleBadge}
                     </span>
                   )}
                   <div>
                     <div
                       className="flex gap-0.5 text-gold-deep"
                       role="img"
-                      aria-label={`${item.rating} out of 5 stars`}
+                      aria-label={t.reviews.stars(item.rating)}
                     >
                       {[1, 2, 3, 4, 5].map((n) => (
                         <Star
@@ -152,7 +140,7 @@ export function PricingAndTrustSections({
                     {item.photoUrl ? (
                       <img
                         src={item.photoUrl}
-                        alt={`Photo of ${item.author}`}
+                        alt={t.reviews.photoOf(item.author)}
                         loading="lazy"
                         className="size-12 shrink-0 rounded-full object-cover"
                       />
@@ -166,7 +154,8 @@ export function PricingAndTrustSections({
                     )}
                     <span className="min-w-0 text-xs text-pine/70">
                       <span className="block text-sm font-medium text-pine">{item.author}</span>
-                      {item.location} • {item.plan === "pro" ? "PRO Plan" : "Basic Plan"}
+                      {item.location} •{" "}
+                      {item.plan === "pro" ? t.reviews.planPro : t.reviews.planBasic}
                     </span>
                   </figcaption>
                 </figure>
@@ -180,12 +169,9 @@ export function PricingAndTrustSections({
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
           <div data-reveal className="max-w-2xl">
             <h2 className="font-display text-3xl leading-tight font-semibold text-pine sm:text-4xl">
-              Everything included in each tier, side by side
+              {t.comparison.title}
             </h2>
-            <p className="mt-3 text-base text-pine/75">
-              Compare Basic and PRO strictly by the real templates, guides, and guarantees you
-              receive — never inflated crossed-out price anchors.
-            </p>
+            <p className="mt-3 text-base text-pine/75">{t.comparison.subtitle}</p>
           </div>
 
           <div
@@ -193,14 +179,14 @@ export function PricingAndTrustSections({
             className="mt-10 overflow-hidden rounded-2xl border border-pine/15 bg-card editorial-shadow"
           >
             <div className="grid grid-cols-[minmax(0,1fr)_84px_84px] items-center border-b border-pine/15 bg-pine px-4 py-3.5 text-xs font-semibold tracking-wider text-cream uppercase sm:grid-cols-[minmax(0,1fr)_120px_120px] sm:px-6">
-              <span>Included feature</span>
-              <span className="text-center">Basic</span>
-              <span className="text-center text-gold">PRO</span>
+              <span>{t.comparison.headerFeature}</span>
+              <span className="text-center">{t.comparison.headerBasic}</span>
+              <span className="text-center text-gold">{t.comparison.headerPro}</span>
             </div>
             <div className="divide-y divide-pine/10">
-              {BENEFIT_ANCHOR_ITEMS.map((row) => (
+              {t.comparison.rows.map((row, idx) => (
                 <div
-                  key={row.label}
+                  key={idx}
                   className="grid grid-cols-[minmax(0,1fr)_84px_84px] items-center gap-2 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_120px_120px] sm:px-6"
                 >
                   <div className="min-w-0">
@@ -208,14 +194,17 @@ export function PricingAndTrustSections({
                     <p className="mt-0.5 text-xs text-pine/70">{row.detail}</p>
                   </div>
                   <div className="flex justify-center">
-                    {row.basic ? (
-                      <Check className="size-5 text-pine" aria-label="Included in Basic" />
+                    {COMPARISON_BASIC_INCLUDED[idx] ? (
+                      <Check className="size-5 text-pine" aria-label={t.comparison.includedBasic} />
                     ) : (
-                      <Minus className="size-4 text-pine/30" aria-label="Not included in Basic" />
+                      <Minus
+                        className="size-4 text-pine/30"
+                        aria-label={t.comparison.notIncludedBasic}
+                      />
                     )}
                   </div>
                   <div className="flex justify-center">
-                    <Check className="size-5 text-crimson" aria-label="Included in PRO" />
+                    <Check className="size-5 text-crimson" aria-label={t.comparison.includedPro} />
                   </div>
                 </div>
               ))}
@@ -232,12 +221,9 @@ export function PricingAndTrustSections({
         <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8">
           <div data-reveal className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl leading-tight font-semibold text-cream sm:text-5xl">
-              Choose the workshop edition that fits your holiday plans
+              {t.plans.title}
             </h2>
-            <p className="mt-3 text-base text-cream/80">
-              One-time USD purchase, instant digital PDF access after checkout confirmation, and a
-              clear money-back guarantee on both tiers.
-            </p>
+            <p className="mt-3 text-base text-cream/80">{t.plans.subtitle}</p>
           </div>
 
           <div
@@ -250,10 +236,10 @@ export function PricingAndTrustSections({
             >
               <div>
                 <p className="text-xs font-semibold tracking-[0.16em] text-gold uppercase">
-                  Starter Edition
+                  {t.plans.basicEyebrow}
                 </p>
                 <h3 className="mt-2 font-display text-3xl font-semibold text-cream">
-                  {basic.name}
+                  {t.plans.basicName}
                 </h3>
                 <div className="mt-5 flex flex-wrap items-baseline gap-2">
                   <span
@@ -265,16 +251,12 @@ export function PricingAndTrustSections({
                   >
                     {basicPriceLabel}
                   </span>
-                  <span className="text-xs text-cream/70">
-                    {isPlanPriceConfigured(basic.priceUsd)
-                      ? "USD • one-time payment"
-                      : "set confirmed USD in config"}
-                  </span>
+                  <span className="text-xs text-cream/70">{t.plans.oneTime}</span>
                 </div>
-                <p className="mt-2 text-xs text-gold">{basic.accessLabel}</p>
+                <p className="mt-2 text-xs text-gold">{t.plans.basicAccess}</p>
 
                 <ul className="mt-7 space-y-3 border-t border-gold/20 pt-6 text-sm text-cream/85">
-                  {basic.features.map((feature) => (
+                  {t.plans.basicFeatures.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5">
                       <Check className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
                       <span>{feature}</span>
@@ -291,9 +273,7 @@ export function PricingAndTrustSections({
                   onClick={onSelectBasic}
                   className="w-full"
                 >
-                  {isPlanPriceConfigured(basic.priceUsd)
-                    ? `Choose Basic Plan (${basicPriceLabel})`
-                    : "Choose Basic Plan"}
+                  {t.plans.chooseBasic(basicPriceLabel)}
                 </Button>
               </div>
             </article>
@@ -305,12 +285,14 @@ export function PricingAndTrustSections({
               <div>
                 <span className="absolute -top-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-crimson px-5 py-1.5 text-xs font-medium tracking-wider whitespace-nowrap text-cream uppercase shadow-lg">
                   <Crown className="size-3.5" aria-hidden="true" />
-                  Best value • Most popular
+                  {t.plans.proBadge}
                 </span>
                 <p className="text-xs font-medium tracking-[0.16em] text-crimson uppercase">
-                  Full Library + 6 Bonuses
+                  {t.plans.proEyebrow}
                 </p>
-                <h3 className="mt-2 font-display text-3xl font-semibold text-pine">{pro.name}</h3>
+                <h3 className="mt-2 font-display text-3xl font-semibold text-pine">
+                  {t.plans.proName}
+                </h3>
                 <div className="mt-5 flex flex-wrap items-baseline gap-2">
                   <span
                     className={
@@ -321,22 +303,17 @@ export function PricingAndTrustSections({
                   >
                     {proPriceLabel}
                   </span>
-                  <span className="text-xs text-pine/65">
-                    {isPlanPriceConfigured(pro.priceUsd)
-                      ? "USD • one-time payment"
-                      : "set confirmed USD in config"}
-                  </span>
+                  <span className="text-xs text-pine/65">{t.plans.oneTime}</span>
                 </div>
-                <p className="mt-2 text-xs font-medium text-crimson">{pro.accessLabel}</p>
+                <p className="mt-2 text-xs font-medium text-crimson">{t.plans.proAccess}</p>
                 {proExtraUsd !== null && (
                   <p className="mt-3 inline-block rounded-full bg-gold/25 px-3 py-1 text-xs text-pine">
-                    Just {formatUsd(proExtraUsd)} more than Basic for the full library, tutorial
-                    &amp; all 6 bonuses
+                    {t.plans.proExtra(formatPrice(proExtraUsd))}
                   </p>
                 )}
 
                 <ul className="mt-7 space-y-3 border-t border-pine/15 pt-6 text-sm text-pine/90">
-                  {pro.features.map((feature) => (
+                  {t.plans.proFeatures.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5">
                       <Check className="mt-0.5 size-4 shrink-0 text-crimson" aria-hidden="true" />
                       <span>{feature}</span>
@@ -353,9 +330,7 @@ export function PricingAndTrustSections({
                   onClick={onSelectPro}
                   className="w-full py-7 text-lg crimson-glow"
                 >
-                  {isPlanPriceConfigured(pro.priceUsd)
-                    ? `Get the PRO Plan (${proPriceLabel})`
-                    : "Get the PRO Plan"}
+                  {t.plans.getPro(proPriceLabel)}
                   <ArrowRight className="size-4" />
                 </Button>
               </div>
@@ -375,13 +350,12 @@ export function PricingAndTrustSections({
             </div>
             <div>
               <h2 className="font-display text-2xl font-semibold text-pine sm:text-3xl">
-                Clear {CAMPAIGN_CONFIG.guarantees.basicDays}-day guarantee on Basic &amp;{" "}
-                {CAMPAIGN_CONFIG.guarantees.proDays}-day guarantee on PRO
+                {t.guarantee.title(
+                  CAMPAIGN_CONFIG.guarantees.basicDays,
+                  CAMPAIGN_CONFIG.guarantees.proDays,
+                )}
               </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-pine/80">
-                Download the PDFs, print a test sheet, and inspect the artwork at your own pace.{" "}
-                {CAMPAIGN_CONFIG.guarantees.note}
-              </p>
+              <p className="mt-2.5 text-sm leading-relaxed text-pine/80">{t.guarantee.body}</p>
             </div>
           </div>
         </div>
@@ -391,17 +365,14 @@ export function PricingAndTrustSections({
         <div className="mx-auto max-w-3xl px-5 sm:px-8">
           <div data-reveal className="text-center">
             <h2 className="font-display text-3xl leading-tight font-semibold text-pine sm:text-4xl">
-              Frequently asked questions
+              {t.faq.title}
             </h2>
-            <p className="mt-2.5 text-base text-pine/75">
-              Straightforward answers about cardstock, US Letter &amp; A4 printing, digital
-              delivery, handmade licensing, and guarantees.
-            </p>
+            <p className="mt-2.5 text-base text-pine/75">{t.faq.subtitle}</p>
           </div>
 
           <Accordion type="single" collapsible className="mt-10 border-t border-pine/15">
-            {FAQ_ITEMS.map((item) => (
-              <AccordionItem key={item.id} value={item.id} className="border-pine/15">
+            {t.faq.items.map((item, idx) => (
+              <AccordionItem key={idx} value={`faq-${idx + 1}`} className="border-pine/15">
                 <AccordionTrigger className="py-5 text-base font-semibold text-pine hover:text-crimson hover:no-underline">
                   {item.question}
                 </AccordionTrigger>
@@ -421,22 +392,21 @@ export function PricingAndTrustSections({
             <p className="inline-flex items-center justify-center gap-2 text-xs font-semibold tracking-wider text-gold uppercase">
               <Calendar className="size-4" aria-hidden="true" />
               <span>
-                Christmas on {CAMPAIGN_CONFIG.campaignDate.displayLabel}
+                {t.finalCta.christmasOn(formatDate(CAMPAIGN_CONFIG.campaignDate.christmasIso))}
                 {daysUntilChristmas !== null && daysUntilChristmas > 0
-                  ? ` • ${daysUntilChristmas} days away`
+                  ? ` • ${t.finalCta.daysAway(daysUntilChristmas)}`
                   : ""}
               </span>
             </p>
             <h2 className="font-display text-3xl leading-tight font-semibold text-cream sm:text-5xl">
-              Christmas is right around the corner. What will you craft before then?
+              {t.finalCta.title}
             </h2>
             <p className="mx-auto max-w-xl text-base leading-relaxed text-cream/80">
-              Unlock instant access to 500+ printable templates and start turning simple cardstock
-              into boutique-ready holiday keepsakes tonight.
+              {t.finalCta.body}
             </p>
             <div className="pt-2">
               <Button type="button" variant="crimson" size="xl" onClick={onJumpToPlans}>
-                GET MY 500+ TEMPLATES
+                {t.finalCta.cta}
                 <ArrowRight className="size-4" />
               </Button>
             </div>
@@ -448,38 +418,32 @@ export function PricingAndTrustSections({
         <div className="mx-auto max-w-6xl space-y-6 px-5 text-xs leading-relaxed sm:px-8">
           <div className="grid gap-6 md:grid-cols-3">
             <div className="space-y-2">
-              <p className="font-display text-base font-semibold text-cream">
-                {CAMPAIGN_CONFIG.brandName}
-              </p>
-              <p>
-                100% digital PDF product (US Letter &amp; A4). Physical candies, ribbons, and
-                decorative props are not included.
-              </p>
+              <p className="font-display text-base font-semibold text-cream">{t.brandName}</p>
+              <p>{t.footer.productNote}</p>
             </div>
 
             <div className="space-y-2">
-              <p className="font-semibold text-gold">Handmade Craft License</p>
-              <p>{CAMPAIGN_CONFIG.license.summary}</p>
+              <p className="font-semibold text-gold">{t.footer.licenseTitle}</p>
+              <p>{t.footer.licenseSummary}</p>
             </div>
 
             <div className="space-y-2">
-              <p className="font-semibold text-gold">Privacy</p>
+              <p className="font-semibold text-gold">{t.footer.privacyTitle}</p>
               <button
                 type="button"
+                data-track-ignore
                 onClick={onResetConsent}
                 className="inline-flex cursor-pointer items-center gap-1.5 text-gold underline underline-offset-4 hover:text-cream"
               >
                 <Cookie className="size-3.5" aria-hidden="true" />
-                Cookie &amp; Meta Pixel preferences (
-                {consent === "granted" ? "accepted" : consent === "denied" ? "declined" : "not set"}
-                )
+                {t.footer.cookiePrefs(t.footer.consentStates[consent])}
               </button>
             </div>
           </div>
 
           {showPrelaunchNotice && (
             <div className="rounded-xl border border-gold/30 bg-pine-surface px-4 py-3 text-cream/85">
-              <strong className="text-gold">Pre-launch configuration notice:</strong>{" "}
+              <strong className="text-gold">{t.footer.prelaunchTitle}</strong>{" "}
               {CAMPAIGN_CONFIG.legal.commercialNotice}
             </div>
           )}

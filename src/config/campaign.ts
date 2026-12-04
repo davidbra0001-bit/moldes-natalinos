@@ -32,7 +32,7 @@ export interface VerifiedTestimonial {
 }
 
 export interface BonusItem {
-  id: string;
+  id: "tags" | "boxes" | "cards" | "manual" | "guide" | "whatsapp";
   number: string;
   title: string;
   subtitle: string;

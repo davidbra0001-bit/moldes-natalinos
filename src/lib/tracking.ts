@@ -234,6 +234,18 @@ export function setTrackingContext(utms: UtmParams): void {
   trackingUtmContext = utms;
 }
 
+export interface AudienceContext {
+  content_language?: string;
+  visitor_country?: string;
+}
+
+let audienceContext: AudienceContext = {};
+
+/** Page language and geo-IP country, attached to every pixel event for per-market reporting. */
+export function setAudienceContext(next: AudienceContext): void {
+  audienceContext = { ...audienceContext, ...next };
+}
+
 /** Unique id used as Meta `eventID` so browser and future server (CAPI) events can be deduplicated. */
 export function createEventId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -254,6 +266,9 @@ function withCampaignContext(payload: MetaPayload): MetaPayload {
     const value = trackingUtmContext[key];
     if (value) context[key] = value;
   }
+  if (audienceContext.content_language)
+    context["content_language"] = audienceContext.content_language;
+  if (audienceContext.visitor_country) context["visitor_country"] = audienceContext.visitor_country;
   return { ...context, ...payload };
 }
 

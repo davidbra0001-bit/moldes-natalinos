@@ -11,7 +11,7 @@ import {
   isPlanPriceConfigured,
   isPlaceholderValue,
 } from "@/config/campaign";
-import { FAQ_ITEMS } from "@/config/content";
+import { en } from "@/i18n/messages/en";
 import { getNewScrollThresholds } from "@/hooks/use-advanced-tracking";
 import { validateMetaServerEventInput } from "@/lib/meta-capi";
 import {
@@ -50,7 +50,7 @@ describe("Christmas Treat Workshop commercial & USD compliance rules", () => {
 
   it("preserves all 6 bonuses and 10 FAQ items", () => {
     expect(CAMPAIGN_CONFIG.bonuses).toHaveLength(6);
-    expect(FAQ_ITEMS).toHaveLength(10);
+    expect(en.faq.items).toHaveLength(10);
   });
 
   it("keeps testimonials empty until real reviews exist and uses the live CenterPag checkouts", () => {

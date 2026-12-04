@@ -18,8 +18,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         crimson:
           "bg-crimson text-cream font-semibold tracking-wide crimson-glow hover:bg-crimson-deep active:scale-[0.99] transition-all",
-        gold:
-          "bg-gold text-pine font-semibold tracking-wide gold-glow hover:bg-gold/90 active:scale-[0.99] transition-all",
+        gold: "bg-gold text-pine font-semibold tracking-wide gold-glow hover:bg-gold/90 active:scale-[0.99] transition-all",
         creamOutline:
           "border border-gold/45 bg-transparent text-cream hover:bg-pine-surface hover:border-gold transition-all",
         pineOutline:

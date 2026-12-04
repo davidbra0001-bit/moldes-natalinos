@@ -1,30 +1,14 @@
 import { useState } from "react";
-import {
-  ArrowRight,
-  Scissors,
-  Printer,
-  Sparkles,
-  Gift,
-  MoveHorizontal,
-  Store,
-} from "lucide-react";
+import { ArrowRight, Scissors, Printer, Sparkles, Gift, MoveHorizontal, Store } from "lucide-react";
 
 import heroConesImg from "@/assets/hero-cones.webp";
 import beforeSheetImg from "@/assets/before-sheet.webp";
 import afterConeImg from "@/assets/after-cone.webp";
 import { Button } from "@/components/ui/button";
-import {
-  BENEFITS,
-  FOUR_STEPS,
-  PRINT_CREATE_SELL_ROADMAP,
-  USE_CASES,
-} from "@/config/content";
-import {
-  CAMPAIGN_CONFIG,
-  formatUsd,
-  isPlanPriceConfigured,
-} from "@/config/campaign";
+import { CAMPAIGN_CONFIG, isPlanPriceConfigured } from "@/config/campaign";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SnowfallOverlay, TwinklingLightsOverlay } from "@/components/SnowfallOverlay";
+import { useI18n } from "@/i18n";
 
 interface HeroAndStoryProps {
   onJumpToPlans: () => void;
@@ -34,17 +18,15 @@ const STEP_ICONS = [Printer, Scissors, Gift, Sparkles] as const;
 
 export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
   const [revealPercent, setRevealPercent] = useState(52);
+  const { t, formatPrice } = useI18n();
   const basicPriceUsd = CAMPAIGN_CONFIG.plans.basic.priceUsd;
   const heroPriceCopy = isPlanPriceConfigured(basicPriceUsd)
-    ? `Starting at ${formatUsd(basicPriceUsd)} USD`
-    : "One-time USD purchase (Basic & PRO)";
+    ? t.hero.priceFrom(formatPrice(basicPriceUsd))
+    : "";
 
   return (
     <>
-      <section
-        id="top"
-        className="relative overflow-hidden bg-pine text-cream hero-vignette"
-      >
+      <section id="top" className="relative overflow-hidden bg-pine text-cream hero-vignette">
         <SnowfallOverlay />
         <TwinklingLightsOverlay />
 
@@ -53,46 +35,46 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
             href="#top"
             className="font-display text-lg font-semibold tracking-tight text-cream sm:text-xl"
           >
-            {CAMPAIGN_CONFIG.brandName}
+            {t.brandName}
           </a>
-          <nav
-            aria-label="Primary navigation"
-            className="hidden items-center gap-7 text-sm text-cream/80 md:flex"
-          >
-            <a href="#before-after" className="transition-colors hover:text-gold">
-              Before &amp; After
-            </a>
-            <a href="#steps" className="transition-colors hover:text-gold">
-              Roadmap
-            </a>
-            <a href="#catalog" className="transition-colors hover:text-gold">
-              Catalog
-            </a>
-            <a href="#calculator" className="transition-colors hover:text-gold">
-              USD Calculator
-            </a>
-            <a href="#plans" className="font-medium text-gold transition-colors hover:text-cream">
-              See Plans
-            </a>
-          </nav>
+          <div className="flex items-center gap-6">
+            <nav
+              aria-label={t.nav.ariaLabel}
+              className="hidden items-center gap-7 text-sm text-cream/80 lg:flex"
+            >
+              <a href="#before-after" className="transition-colors hover:text-gold">
+                {t.nav.beforeAfter}
+              </a>
+              <a href="#steps" className="transition-colors hover:text-gold">
+                {t.nav.roadmap}
+              </a>
+              <a href="#catalog" className="transition-colors hover:text-gold">
+                {t.nav.catalog}
+              </a>
+              <a href="#calculator" className="transition-colors hover:text-gold">
+                {t.nav.calculator}
+              </a>
+              <a href="#plans" className="font-medium text-gold transition-colors hover:text-cream">
+                {t.nav.plans}
+              </a>
+            </nav>
+            <LanguageSwitcher />
+          </div>
         </header>
 
         <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-5 pt-6 pb-16 sm:px-8 sm:pt-10 sm:pb-24 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
           <div className="space-y-6">
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-gold uppercase">
               <span className="h-px w-6 bg-gold/70" aria-hidden="true" />
-              {CAMPAIGN_CONFIG.editionLabel} • 500+ Printable Templates
+              {t.editionLabel} • {t.hero.eyebrow}
             </p>
 
             <h1 className="font-display text-4xl leading-[1.08] font-semibold tracking-tight text-cream sm:text-5xl lg:text-[3.55rem]">
-              Before you spend a fortune on Christmas favors, see what you can craft from a single
-              sheet of paper.
+              {t.hero.title}
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-cream/85 sm:text-lg">
-              Turn crisp cardstock and favorite holiday treats into boutique-worthy paper cones with
-              over 500 printable PDF templates. Craft meaningful gifts around your kitchen table —
-              or assemble finished seasonal sets to sell locally where the handmade license permits.
+              {t.hero.subtitle}
             </p>
 
             <div className="flex flex-col items-start gap-3 pt-2 sm:flex-row sm:items-center sm:gap-5">
@@ -103,13 +85,17 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
                 onClick={onJumpToPlans}
                 className="w-full sm:w-auto"
               >
-                GET MY 500+ TEMPLATES
+                {t.hero.cta}
                 <ArrowRight className="size-4" />
               </Button>
               <div className="text-sm text-cream/80">
-                <span className="font-semibold text-gold">{heroPriceCopy}</span>
-                <span className="mx-2 text-gold/50">•</span>
-                <span>US Letter &amp; A4 PDFs</span>
+                {heroPriceCopy && (
+                  <>
+                    <span className="font-semibold text-gold">{heroPriceCopy}</span>
+                    <span className="mx-2 text-gold/50">•</span>
+                  </>
+                )}
+                <span>{t.hero.formats}</span>
               </div>
             </div>
           </div>
@@ -125,7 +111,7 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
             >
               <img
                 src={heroConesImg}
-                alt="Handmade evergreen, cranberry, and ivory Christmas paper treat cones filled with chocolate truffles and festive sweets"
+                alt={t.hero.imageAlt}
                 width={1024}
                 height={1536}
                 fetchPriority="high"
@@ -134,7 +120,7 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-pine/85 via-pine/25 to-transparent" />
               <p className="absolute right-5 bottom-4 left-5 text-xs tracking-wide text-cream/90">
-                Printed on home cardstock, hand-cut with scissors, and finished with satin ribbon &amp; treats.
+                {t.hero.imageCaption}
               </p>
             </div>
           </div>
@@ -147,23 +133,19 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div data-reveal className="max-w-2xl">
             <h2 className="font-display text-3xl leading-tight font-semibold text-pine sm:text-4xl">
-              Memorable holiday craftsmanship without stretching your December budget
+              {t.benefits.title}
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-pine/75">
-              Every template is drafted for clean cuts, crisp creases, and structured sides — so
-              anyone with a printer, scissors, and craft glue can produce gift-shop presentation at
-              home.
-            </p>
+            <p className="mt-3 text-base leading-relaxed text-pine/75">{t.benefits.subtitle}</p>
           </div>
 
           <div
             data-stagger-group
             className="mt-12 grid gap-8 border-t border-pine/15 pt-10 sm:grid-cols-2 lg:grid-cols-4"
           >
-            {BENEFITS.map((item) => (
-              <article key={item.number} data-stagger-item className="space-y-3">
+            {t.benefits.items.map((item, idx) => (
+              <article key={idx} data-stagger-item className="space-y-3">
                 <span className="font-display text-2xl font-medium text-gold-deep">
-                  {item.number}
+                  {String(idx + 1).padStart(2, "0")}
                 </span>
                 <h3 className="font-display text-xl leading-snug font-semibold text-pine">
                   {item.title}
@@ -176,19 +158,16 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
           <div data-reveal className="mt-14 border-t border-pine/15 pt-10">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <h3 className="font-display text-2xl font-semibold text-pine">
-                Practical ways makers gift and sell their finished cones
+                {t.benefits.useCasesTitle}
               </h3>
               <p className="text-xs font-medium tracking-wider text-crimson uppercase">
-                Personal gifting &amp; handmade local sales
+                {t.benefits.useCasesTag}
               </p>
             </div>
-            <div
-              data-stagger-group
-              className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5"
-            >
-              {USE_CASES.map((useCase) => (
+            <div data-stagger-group className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {t.benefits.useCases.map((useCase, idx) => (
                 <div
-                  key={useCase.label}
+                  key={idx}
                   data-stagger-item
                   className="rounded-2xl border border-pine/12 bg-card p-4"
                 >
@@ -206,25 +185,17 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-14">
             <div data-reveal className="space-y-5">
               <h2 className="font-display text-3xl leading-tight font-semibold text-pine sm:text-5xl">
-                Looks boutique-bought. Made by your own hands.
+                {t.beforeAfter.title}
               </h2>
-              <p className="text-base leading-relaxed text-pine/80">
-                It all begins as a single flat sheet of printed cardstock with exact trim and score
-                guides. Minutes later, that flat sheet becomes a structured holiday keepsake tied
-                with satin ribbon and brimming with treats.
-              </p>
+              <p className="text-base leading-relaxed text-pine/80">{t.beforeAfter.body}</p>
               <div className="grid grid-cols-2 gap-4 border-t border-pine/15 pt-5 text-sm">
                 <div>
-                  <p className="font-semibold text-crimson">Before</p>
-                  <p className="mt-1 text-pine/75">
-                    1 US Letter or A4 sheet printed with your chosen template and fold lines.
-                  </p>
+                  <p className="font-semibold text-crimson">{t.beforeAfter.beforeLabel}</p>
+                  <p className="mt-1 text-pine/75">{t.beforeAfter.beforeText}</p>
                 </div>
                 <div>
-                  <p className="font-semibold text-pine">After</p>
-                  <p className="mt-1 text-pine/75">
-                    A sturdy, gift-shop paper cone filled with candies and finished with ribbon.
-                  </p>
+                  <p className="font-semibold text-pine">{t.beforeAfter.afterLabel}</p>
+                  <p className="mt-1 text-pine/75">{t.beforeAfter.afterText}</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -234,7 +205,7 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
                   size="sm"
                   onClick={() => setRevealPercent(15)}
                 >
-                  See flat sheet
+                  {t.beforeAfter.showSheet}
                 </Button>
                 <Button
                   type="button"
@@ -242,7 +213,7 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
                   size="sm"
                   onClick={() => setRevealPercent(85)}
                 >
-                  See finished cone
+                  {t.beforeAfter.showCone}
                 </Button>
               </div>
             </div>
@@ -252,7 +223,7 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
                 <div className="relative aspect-[4/5] w-full select-none">
                   <img
                     src={beforeSheetImg}
-                    alt="Before: flat printed Christmas cone paper template sheet beside scissors and glue"
+                    alt={t.beforeAfter.beforeAlt}
                     width={900}
                     height={1350}
                     loading="lazy"
@@ -265,7 +236,7 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
                   >
                     <img
                       src={afterConeImg}
-                      alt="After: assembled Christmas paper treat cone tied with gold ribbon and filled with truffles and candy canes"
+                      alt={t.beforeAfter.afterAlt}
                       width={900}
                       height={1350}
                       loading="lazy"
@@ -285,10 +256,10 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
                   </div>
 
                   <span className="pointer-events-none absolute top-4 left-4 rounded-full bg-pine/85 px-3 py-1 text-xs font-medium text-cream backdrop-blur-xs">
-                    After • Assembled
+                    {t.beforeAfter.afterBadge}
                   </span>
                   <span className="pointer-events-none absolute top-4 right-4 rounded-full bg-cream/90 px-3 py-1 text-xs font-medium text-pine backdrop-blur-xs">
-                    Before • Flat Sheet
+                    {t.beforeAfter.beforeBadge}
                   </span>
 
                   <input
@@ -297,47 +268,42 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
                     max={100}
                     value={revealPercent}
                     onChange={(event) => setRevealPercent(Number(event.target.value))}
-                    aria-label="Compare before and after: drag to reveal the assembled cone"
+                    aria-label={t.beforeAfter.sliderLabel}
                     className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
                   />
                 </div>
               </div>
-              <p className="text-center text-xs text-pine/65">
-                Drag across the image to compare the flat printed sheet with the finished cone.
-              </p>
+              <p className="text-center text-xs text-pine/65">{t.beforeAfter.hint}</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="steps" className="relative overflow-hidden bg-pine py-16 text-cream gold-aura sm:py-24">
+      <section
+        id="steps"
+        className="relative overflow-hidden bg-pine py-16 text-cream gold-aura sm:py-24"
+      >
         <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
           <div data-reveal className="max-w-2xl">
             <h2 className="font-display text-3xl leading-tight font-semibold text-cream sm:text-4xl">
-              Four effortless steps from flat paper to finished keepsake
+              {t.steps.title}
             </h2>
-            <p className="mt-3 text-base text-cream/75">
-              No design software or specialty machines required — just follow the natural craft
-              rhythm.
-            </p>
+            <p className="mt-3 text-base text-cream/75">{t.steps.subtitle}</p>
           </div>
 
-          <ol
-            data-stagger-group
-            className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {FOUR_STEPS.map((item, idx) => {
+          <ol data-stagger-group className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {t.steps.items.map((item, idx) => {
               const Icon = STEP_ICONS[idx] ?? Sparkles;
               return (
                 <li
-                  key={item.step}
+                  key={idx}
                   data-stagger-item
                   className="flex flex-col justify-between rounded-2xl border border-gold/25 bg-pine-surface/90 p-6"
                 >
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="font-display text-2xl font-medium text-gold">
-                        {item.step}
+                        {String(idx + 1).padStart(2, "0")}
                       </span>
                       <Icon className="size-5 text-gold/80" aria-hidden="true" />
                     </div>
@@ -361,21 +327,20 @@ export function HeroAndStorySections({ onJumpToPlans }: HeroAndStoryProps) {
               <div className="max-w-2xl">
                 <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-gold uppercase">
                   <Store className="size-3.5" aria-hidden="true" />
-                  Practical Print → Create → Sell Roadmap
+                  {t.steps.roadmapEyebrow}
                 </p>
                 <h3 className="mt-2 font-display text-2xl font-semibold text-cream sm:text-3xl">
-                  Want to earn seasonal extra income with handmade cones?
+                  {t.steps.roadmapTitle}
                 </h3>
               </div>
               <p className="max-w-xs text-xs leading-relaxed text-cream/70">
-                License covers physically assembled crafts you make yourself. Earnings are never
-                guaranteed and depend on your local demand, pricing, and effort.
+                {t.steps.roadmapNote}
               </p>
             </div>
 
             <div data-stagger-group className="mt-6 grid gap-6 md:grid-cols-3">
-              {PRINT_CREATE_SELL_ROADMAP.map((phase) => (
-                <div key={phase.stage} data-stagger-item className="space-y-2">
+              {t.steps.roadmap.map((phase, idx) => (
+                <div key={idx} data-stagger-item className="space-y-2">
                   <p className="text-xs font-semibold tracking-wider text-gold uppercase">
                     {phase.stage}
                   </p>

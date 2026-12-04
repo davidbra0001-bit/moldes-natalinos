@@ -6,11 +6,22 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useMatches,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { LOCALE_TAGS, isLocale } from "@/i18n/locales";
+
+function useDocumentLang(): string {
+  const matches = useMatches();
+  for (const match of matches) {
+    const data = match.loaderData as { locale?: unknown } | undefined;
+    if (data && isLocale(data.locale)) return LOCALE_TAGS[data.locale];
+  }
+  return "en-US";
+}
 
 function NotFoundComponent() {
   return (
@@ -114,8 +125,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const lang = useDocumentLang();
   return (
-    <html lang="en-US">
+    <html lang={lang}>
       <head>
         <HeadContent />
       </head>

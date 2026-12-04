@@ -144,7 +144,7 @@ export function useAdvancedTracking(consent: ConsentState, utms: UtmParams): voi
     const onClick = (event: MouseEvent) => {
       const target = event.target as Element | null;
       const el = target?.closest("a, button");
-      if (!el) return;
+      if (!el || el.closest("[data-track-ignore]")) return;
       const text = cleanText(el.textContent);
       if (IGNORED_BUTTON_TEXT.test(text)) return;
       if (el.closest('[role="dialog"], [role="alertdialog"]')) return;

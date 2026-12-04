@@ -13,10 +13,12 @@ import {
 } from "@/config/campaign";
 import { FAQ_ITEMS } from "@/config/content";
 import { getNewScrollThresholds } from "@/hooks/use-advanced-tracking";
+import { validateMetaServerEventInput } from "@/lib/meta-capi";
 import {
   buildCheckoutUrlWithUtms,
   calculateBreakEvenUnits,
   calculateProfitSimulation,
+  buildFbc,
   readUtmParamsFromSearch,
   trackMetaPixelCustomEvent,
   trackMetaPixelEvent,
@@ -130,5 +132,43 @@ describe("advanced Meta Pixel tracking", () => {
     expect(getNewScrollThresholds(10, new Set())).toEqual([]);
     expect(getNewScrollThresholds(60, new Set())).toEqual([25, 50]);
     expect(getNewScrollThresholds(95, new Set([25, 50]))).toEqual([75, 90]);
+  });
+});
+
+describe("Meta Conversions API mirroring", () => {
+  it("builds fbc from a stored fbclid", () => {
+    expect(buildFbc("abc123", 1700000000000)).toBe("fb.1.1700000000000.abc123");
+    expect(buildFbc(undefined)).toBeUndefined();
+  });
+
+  it("only accepts allow-listed server events with an id and source URL", () => {
+    const ok = validateMetaServerEventInput({
+      eventName: "Purchase",
+      eventId: "evt-1",
+      eventSourceUrl: "https://christmas-templates.vercel.app/",
+      customData: { value: 19.9, currency: "USD" },
+    });
+    expect(ok.eventName).toBe("Purchase");
+    expect(() =>
+      validateMetaServerEventInput({
+        eventName: "ScrollDepth",
+        eventId: "x",
+        eventSourceUrl: "https://a.b",
+      }),
+    ).toThrow();
+    expect(() =>
+      validateMetaServerEventInput({
+        eventName: "PageView",
+        eventId: "",
+        eventSourceUrl: "https://a.b",
+      }),
+    ).toThrow();
+    expect(() =>
+      validateMetaServerEventInput({
+        eventName: "PageView",
+        eventId: "x",
+        eventSourceUrl: "javascript:1",
+      }),
+    ).toThrow();
   });
 });

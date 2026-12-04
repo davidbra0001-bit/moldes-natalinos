@@ -58,6 +58,7 @@ export function captureAndPersistUtmParams(): UtmParams {
     stored = {};
   }
   const merged: UtmParams = { ...stored, ...fromUrl };
+  setTrackingContext(merged);
   try {
     if (Object.keys(merged).length > 0) {
       window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(merged));
@@ -140,8 +141,10 @@ export function initMetaPixelWithConsent(consent: ConsentState): boolean {
   }
 
   window.fbq("consent", "grant");
-  window.fbq("init", pixelId);
-  window.fbq("track", "PageView");
+  window.fbq("init", pixelId, { external_id: getOrCreateVisitorId() });
+  const pageViewId = createEventId();
+  window.fbq("track", "PageView", {}, { eventID: pageViewId });
+  mirrorToServer("PageView", pageViewId, {});
   return true;
 }
 
@@ -151,6 +154,76 @@ export function revokeMetaPixelConsent(): void {
 }
 
 export type MetaPayload = Record<string, unknown>;
+
+export interface ServerEventRequest {
+  eventName: "PageView" | MetaStandardEvent;
+  eventId: string;
+  eventSourceUrl: string;
+  externalId?: string | undefined;
+  fbc?: string | undefined;
+  fbp?: string | undefined;
+  customData?: MetaPayload | undefined;
+}
+type ServerEventSender = (request: ServerEventRequest) => Promise<unknown>;
+
+let serverEventSender: ServerEventSender | undefined;
+
+/** Registers the Conversions API sender (kept injectable so this module stays testable). */
+export function registerServerEventSender(sender: ServerEventSender | undefined): void {
+  serverEventSender = sender;
+}
+
+const VISITOR_ID_KEY = "fmn_visitor_id_v1";
+let memoryVisitorId: string | undefined;
+
+/** Anonymous first-party id, shared by browser and server events as Meta `external_id`. */
+export function getOrCreateVisitorId(): string {
+  if (memoryVisitorId) return memoryVisitorId;
+  try {
+    const stored = window.localStorage.getItem(VISITOR_ID_KEY);
+    if (stored) return (memoryVisitorId = stored);
+  } catch {
+    // Storage blocked: fall back to an in-memory id for this page load.
+  }
+  memoryVisitorId = createEventId();
+  try {
+    window.localStorage.setItem(VISITOR_ID_KEY, memoryVisitorId);
+  } catch {
+    // Ignore storage write errors.
+  }
+  return memoryVisitorId;
+}
+
+function readCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match?.[1] ? decodeURIComponent(match[1]) : undefined;
+}
+
+/** Click id in Meta's `fbc` format, rebuilt from a stored fbclid when the _fbc cookie is missing. */
+export function buildFbc(fbclid: string | undefined, now: number = Date.now()): string | undefined {
+  return fbclid ? `fb.1.${now}.${fbclid}` : undefined;
+}
+
+function mirrorToServer(
+  eventName: ServerEventRequest["eventName"],
+  eventId: string,
+  customData: MetaPayload,
+): void {
+  if (!serverEventSender || typeof window === "undefined") return;
+  const request: ServerEventRequest = {
+    eventName,
+    eventId,
+    eventSourceUrl: window.location.href.split("#")[0] ?? window.location.href,
+    externalId: getOrCreateVisitorId(),
+    fbp: readCookie("_fbp"),
+    fbc: readCookie("_fbc") ?? buildFbc(trackingUtmContext.fbclid),
+    customData,
+  };
+  serverEventSender(request).catch(() => {
+    // Server mirroring is best-effort; the browser event was already sent.
+  });
+}
 export type MetaStandardEvent =
   "ViewContent" | "AddToCart" | "InitiateCheckout" | "Lead" | "Purchase";
 
@@ -197,7 +270,9 @@ export function trackMetaPixelEvent(
   eventId: string = createEventId(),
 ): boolean {
   if (!canSendMetaEvent(consent)) return false;
-  window.fbq?.("track", eventName, withCampaignContext(payload), { eventID: eventId });
+  const data = withCampaignContext(payload);
+  window.fbq?.("track", eventName, data, { eventID: eventId });
+  mirrorToServer(eventName, eventId, data);
   return true;
 }
 

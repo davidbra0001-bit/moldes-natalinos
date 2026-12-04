@@ -14,3 +14,17 @@ bun run build   # build de produção
 ```
 
 Valores comerciais (preços, checkout, bônus, avaliações, identidade legal) ficam em `src/config/campaign.ts`.
+
+## Meta Pixel + API de Conversões
+
+O pixel (ID em `src/config/campaign.ts`) só carrega depois do consentimento de cookies.
+Os eventos padrão (PageView, ViewContent, AddToCart, InitiateCheckout) também são enviados
+pelo servidor via API de Conversões, com o mesmo `event_id` para deduplicação.
+
+Variáveis de ambiente do servidor (Vercel → Settings → Environment Variables):
+
+| Variável | Uso |
+|---|---|
+| `META_CAPI_ACCESS_TOKEN` | Token da API de Conversões. Sem ela, o envio pelo servidor fica desligado. |
+| `META_TEST_EVENT_CODE` | Só durante testes (ex.: `TEST59251`). Remova depois: com ela, todos os eventos viram teste. |
+| `META_PIXEL_ID` | Opcional; por padrão usa o ID do `campaign.ts`. |

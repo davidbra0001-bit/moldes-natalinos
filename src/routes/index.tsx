@@ -20,11 +20,13 @@ import {
   type PlanConfig,
 } from "@/config/campaign";
 import { useAdvancedTracking } from "@/hooks/use-advanced-tracking";
+import { sendMetaServerEvent } from "@/lib/meta-capi";
 import {
   buildCheckoutUrlWithUtms,
   captureAndPersistUtmParams,
   initMetaPixelWithConsent,
   readStoredConsent,
+  registerServerEventSender,
   revokeMetaPixelConsent,
   saveConsent,
   createEventId,
@@ -66,6 +68,11 @@ function ChristmasTreatWorkshopLanding() {
   const [utms, setUtms] = useState<UtmParams>({});
   const [consent, setConsent] = useState<ConsentState>("denied");
   const [showStickyMobile, setShowStickyMobile] = useState(false);
+
+  useEffect(() => {
+    registerServerEventSender((request) => sendMetaServerEvent({ data: request }));
+    return () => registerServerEventSender(undefined);
+  }, []);
 
   useEffect(() => {
     setUtms(captureAndPersistUtmParams());
